@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "springpad"
+version = "0.0.1"
+description = "SpringPad Algo Trader - local research, backtest and PAPER trading app (no live orders)."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic>=2",
+    "pydantic-settings",
+    "sqlalchemy>=2",
+    "alembic",
+    "platformdirs",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff",
+    "mypy",
+    "pytest",
+    "httpx",
+    "hypothesis",
+    "import-linter",
+    "pip-audit",
+    "pre-commit",
+]
+
+[tool.setuptools]
+packages = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["app/persistence/alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"tasks.py" = ["S603", "S607"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.mypy]
+strict = true
+files = ["app"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.importlinter]
+root_packages = ["app"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Pure packages never import the network client"
+type = "forbidden"
+source_modules = [
+    "app.indicators",
+    "app.strategies",
+    "app.backtesting",
+    "app.paper",
+]
+forbidden_modules = [
+    "app.marketdata",
+    "app.scheduler",
+    "app.api",
+    "httpx",
+    "requests",
+    "websockets",
+    "fyers_apiv3",
+]
+
+[[tool.importlinter.contracts]]
+name = "No module imports the FYERS SDK (it exposes order methods); use the read-only client"
+type = "forbidden"
+source_modules = ["app"]
+forbidden_modules = ["fyers_apiv3"]
