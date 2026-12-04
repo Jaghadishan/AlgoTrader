@@ -1,3 +1,44 @@
 AlgoTrader_Build_Plan.md
 CLAUDE.md
 /.claude
+
+# secrets / user data (never commit)
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.log
+backups/
+/data/*
+!/data/calendar/
+parity_log.csv
+acceptance_report_*.json
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+.hypothesis/
+htmlcov/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# ui (the built assets under app/static/ ARE committed, D2)
+node_modules/
+ui/dist/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
