@@ -1,4 +1,4 @@
-"""SQLite engine with the pragmas required by plan section 5.3."""
+"""SQLite engine with the pragmas required for local use (WAL, foreign keys, busy timeout)."""
 
 from __future__ import annotations
 

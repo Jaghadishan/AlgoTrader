@@ -1,4 +1,4 @@
-"""``python -m springpad``: run the local app (D3)."""
+"""``python -m springpad``: run the local app."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Safety tests: live order placement must not exist anywhere (plan 1.4, 10.5, G7)."""
+"""Safety tests: live order placement must not exist anywhere."""
 
 from __future__ import annotations
 

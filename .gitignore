@@ -2,6 +2,16 @@ AlgoTrader_Build_Plan.md
 CLAUDE.md
 /.claude
 
+# build-plan / phase working documents (kept local only)
+/scripts/verify_phase.py
+/docs/reports/
+/docs/adr/
+/docs/baseline.md
+/docs/owner_inputs.md
+/docs/source_reconciliation.md
+/docs/verification_log.md
+/docs/parity_notes.md
+
 # secrets / user data (never commit)
 .env
 .env.*
@@ -33,7 +43,7 @@ dist/
 build/
 *.egg-info/
 
-# ui (the built assets under app/static/ ARE committed, D2)
+# ui (the built assets under app/static/ ARE committed)
 node_modules/
 ui/dist/
 

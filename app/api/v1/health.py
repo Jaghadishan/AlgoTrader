@@ -38,13 +38,13 @@ def health(request: Request) -> HealthResponse:
             conn.execute(text("SELECT 1"))
         database = ComponentStatus(status="ok")
     except Exception:
-        # Never expose driver messages or paths through the API (plan section 9).
+        # Never expose driver messages or paths through the API (local-security rule).
         database = ComponentStatus(status="error", detail="database unavailable")
     return HealthResponse(
         app=ComponentStatus(status="ok"),
         database=database,
-        scheduler=ComponentStatus(status="not_configured", detail="arrives in a later phase"),
-        data_provider=ComponentStatus(status="not_configured", detail="arrives in Phase 1B"),
+        scheduler=ComponentStatus(status="not_configured", detail="not built yet"),
+        data_provider=ComponentStatus(status="not_configured", detail="not built yet"),
         features=FeatureFlags(),
         version=request.app.version,
     )

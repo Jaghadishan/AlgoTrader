@@ -1,6 +1,6 @@
-"""Startup-validated settings (plan Appendix B, section 9).
+"""Startup-validated settings.
 
-No credential fields exist here by design (D13). ``LIVE_ORDERS_ENABLED=true`` is rejected.
+No credential fields exist here by design. ``LIVE_ORDERS_ENABLED=true`` is rejected.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ class SettingsError(RuntimeError):
 
 
 def default_data_dir() -> Path:
-    """Per-user app-data directory (never inside the repo, plan 5.4)."""
+    """Per-user app-data directory (never inside the repo)."""
     return Path(user_data_dir("SpringPad", appauthor=False, roaming=True))
 
 

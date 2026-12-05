@@ -1,4 +1,4 @@
-"""Dependency-free secret scan over every tracked or not-ignored file (plan section 9, 10.6).
+"""Dependency-free secret scan over every tracked or not-ignored file.
 
 Exit code 0 = zero findings. Findings print file:line and the rule, never the matched value.
 """

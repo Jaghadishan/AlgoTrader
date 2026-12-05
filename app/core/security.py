@@ -1,4 +1,4 @@
-"""Local-surface defences (plan section 9): Host allow-list, Origin + per-launch token, errors."""
+"""Local-surface defences : Host allow-list, Origin + per-launch token, errors."""
 
 from __future__ import annotations
 

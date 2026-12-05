@@ -1,4 +1,4 @@
-"""Cross-platform task runner (plan 5.4). Standard library only; no make, no bash.
+"""Cross-platform task runner Standard library only; no make, no bash.
 
 Usage: python tasks.py <setup|run|build-ui|check|verify-phase|backup|restore> [options]
 """
@@ -66,7 +66,7 @@ def cmd_run(_args: argparse.Namespace) -> int:
 
 def cmd_build_ui(_args: argparse.Namespace) -> int:
     if not (UI_DIR / "package.json").exists():
-        print("No ui/ source yet (the React UI arrives in Phase 1); nothing to build.")
+        print("No ui/ source yet (the React UI is not built yet); nothing to build.")
         return 0
     if shutil.which("npm") is None:
         print("Node 20+ and npm are required to build the UI (development only).")
@@ -106,11 +106,15 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 
 def cmd_verify_phase(args: argparse.Namespace) -> int:
-    return run([py(), "scripts/verify_phase.py", "--phase", args.phase])
+    script = ROOT / "scripts" / "verify_phase.py"
+    if not script.exists():
+        print("scripts/verify_phase.py is not present in this checkout (it is local-only).")
+        return 2
+    return run([py(), str(script), "--phase", args.phase])
 
 
-def cmd_later_phase(name: str, phase: int) -> int:
-    print(f"`{name}` is not implemented yet; it is delivered in Phase {phase}.")
+def cmd_not_implemented(name: str) -> int:
+    print(f"`{name}` is not implemented yet.")
     return 2
 
 
@@ -127,14 +131,17 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("check", help="lint, types, tests, import contracts, secret scan, audit")
     c.add_argument("--offline", action="store_true", help="skip pip-audit (needs network)")
     c.set_defaults(func=cmd_check)
-    v = sub.add_parser("verify-phase", help="run a phase's dev-gate checklist")
+    v = sub.add_parser(
+        "verify-phase",
+        help="run the local gate checklist (scripts/verify_phase.py, kept out of git)",
+    )
     v.add_argument("--phase", required=True)
     v.set_defaults(func=cmd_verify_phase)
-    sub.add_parser("backup", help="(Phase 5)").set_defaults(
-        func=lambda _a: cmd_later_phase("backup", 5)
+    sub.add_parser("backup", help="(not implemented yet)").set_defaults(
+        func=lambda _a: cmd_not_implemented("backup")
     )
-    sub.add_parser("restore", help="(Phase 5)").set_defaults(
-        func=lambda _a: cmd_later_phase("restore", 5)
+    sub.add_parser("restore", help="(not implemented yet)").set_defaults(
+        func=lambda _a: cmd_not_implemented("restore")
     )
     return parser
 
