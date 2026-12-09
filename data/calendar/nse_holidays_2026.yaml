@@ -1,0 +1,21 @@
+# NSE equity-segment holidays for 2026.
+#
+# STATUS: NOT VERIFIED. This list is intentionally empty: a complete, official list was not
+# obtained. Until the owner or developer fills it from NSE's "Market Timings & Holidays" page
+# (https://www.nseindia.com/products-services/equity-market-timings-holidays) and sets
+# `verified: true`, only weekends are treated as non-trading days and the app reports this.
+#
+# Known from an NSE circular (search result, not a full list): Muhurat trading is planned on
+# Sunday 2026-11-08; its timings were still to be notified, so no special session is entered.
+year: 2026
+verified: false
+holidays: []
+# Example entry format:
+#   - date: 2026-01-26
+#     name: Republic Day
+special_sessions: []
+# Example:
+#   - date: 2026-11-08
+#     open: "18:00"
+#     close: "19:00"
+#     name: Muhurat trading

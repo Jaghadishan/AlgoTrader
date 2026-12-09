@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import AsyncIterator
+import time
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -11,29 +12,38 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
-from app.api.v1 import health
+from app.api.v1 import data, health
+from app.core.calendar import TradingCalendar
 from app.core.security import LocalGuardMiddleware, error_response, new_launch_token
 from app.core.settings import Settings, load_settings
 from app.persistence.db import make_engine, restrict_permissions
+from app.persistence.migrate import upgrade_to_head
+from app.services.datasets import ImportRejected
 
 STATIC_DIR = Path(__file__).parent / "static"
 TOKEN_PLACEHOLDER = "__SPRINGPAD_LAUNCH_TOKEN__"  # noqa: S105 - template marker, not a secret
 log = logging.getLogger("springpad")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    clock: Callable[[], int] | None = None,
+    calendar: TradingCalendar | None = None,
+) -> FastAPI:
     """Build the app. Raises ``SettingsError`` on unsafe settings (e.g. live orders enabled)."""
     cfg = settings or load_settings()
     token = new_launch_token()
     engine = make_engine(cfg.resolved_database_url)
+    session_factory = sessionmaker(bind=engine, expire_on_commit=False)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        with engine.connect():
-            pass
+        upgrade_to_head(cfg.resolved_database_url)
         restrict_permissions(cfg.resolved_database_url)
         yield
         engine.dispose()
@@ -48,6 +58,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = cfg
     app.state.engine = engine
     app.state.launch_token = token
+    app.state.session_factory = session_factory
+    app.state.clock = clock or (lambda: int(time.time()))
+    app.state.calendar = calendar or TradingCalendar.from_directory()
 
     app.add_middleware(
         LocalGuardMiddleware,
@@ -57,6 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     _install_error_handlers(app)
     app.include_router(health.router, prefix="/api/v1")
+    app.include_router(data.router, prefix="/api/v1")
 
     @app.get("/", include_in_schema=False)
     def index() -> HTMLResponse:
@@ -78,6 +92,10 @@ def _install_error_handlers(app: FastAPI) -> None:
         return error_response(
             exc.status_code, f"http_{exc.status_code}", str(exc.detail), _cid(request)
         )
+
+    @app.exception_handler(ImportRejected)
+    async def _rejected(request: Request, exc: ImportRejected) -> Response:
+        return error_response(exc.status, exc.code, exc.message, _cid(request), exc.details)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(request: Request, exc: RequestValidationError) -> Response:

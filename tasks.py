@@ -68,10 +68,11 @@ def cmd_build_ui(_args: argparse.Namespace) -> int:
     if not (UI_DIR / "package.json").exists():
         print("No ui/ source yet (the React UI is not built yet); nothing to build.")
         return 0
-    if shutil.which("npm") is None:
+    npm = shutil.which("npm")
+    if npm is None:
         print("Node 20+ and npm are required to build the UI (development only).")
         return 2
-    return run(["npm", "ci"], cwd=UI_DIR) or run(["npm", "run", "build"], cwd=UI_DIR)
+    return run([npm, "ci"], cwd=UI_DIR) or run([npm, "run", "build"], cwd=UI_DIR)
 
 
 def check_steps(*, offline: bool) -> list[tuple[str, list[str], Path]]:
@@ -86,9 +87,12 @@ def check_steps(*, offline: bool) -> list[tuple[str, list[str], Path]]:
     ]
     if not offline:
         steps.append(("pip-audit", [p, "-m", "pip_audit", "-r", "requirements.lock"], ROOT))
-    if (UI_DIR / "package.json").exists() and shutil.which("npm"):
+    npm = shutil.which("npm")
+    if (UI_DIR / "package.json").exists() and npm:
         for name in ("lint", "typecheck", "test"):
-            steps.append((f"ui {name}", ["npm", "run", name], UI_DIR))
+            steps.append((f"ui {name}", [npm, "run", name], UI_DIR))
+        if not offline:
+            steps.append(("npm audit", [npm, "audit", "--audit-level=high"], UI_DIR))
     return steps
 
 

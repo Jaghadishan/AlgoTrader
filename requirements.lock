@@ -22,8 +22,18 @@ mako==1.4.3
     # via alembic
 markupsafe==3.0.4
     # via mako
+numpy==2.4.6 ; python_full_version < '3.12'
+    # via
+    #   springpad (pyproject.toml)
+    #   pandas
+numpy==2.5.5 ; python_full_version >= '3.12'
+    # via
+    #   springpad (pyproject.toml)
+    #   pandas
 opentelemetry-api==1.46.1
     # via fastapi
+pandas==3.1.2
+    # via springpad (pyproject.toml)
 platformdirs==4.14.9
     # via springpad (pyproject.toml)
 pydantic==2.14.4
@@ -35,8 +45,14 @@ pydantic-core==2.50.5
     # via pydantic
 pydantic-settings==2.16.4
     # via springpad (pyproject.toml)
+python-dateutil==4.0.0
+    # via pandas
 python-dotenv==1.2.4
     # via pydantic-settings
+python-multipart==0.0.34
+    # via springpad (pyproject.toml)
+pyyaml==6.0.4
+    # via springpad (pyproject.toml)
 sqlalchemy==2.1.10
     # via
     #   springpad (pyproject.toml)
@@ -60,5 +76,10 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+tzdata==2026.6
+    # via
+    #   springpad (pyproject.toml)
+    #   pandas
+    #   python-dateutil
 uvicorn==0.55.0
     # via springpad (pyproject.toml)

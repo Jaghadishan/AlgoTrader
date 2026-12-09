@@ -15,6 +15,11 @@ dependencies = [
     "sqlalchemy>=2",
     "alembic",
     "platformdirs",
+    "pandas",
+    "numpy",
+    "pyyaml",
+    "python-multipart",
+    "tzdata",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +32,8 @@ dev = [
     "import-linter",
     "pip-audit",
     "pre-commit",
+    "pandas-stubs",
+    "types-pyyaml",
 ]
 
 [tool.setuptools]
@@ -41,7 +48,7 @@ extend-exclude = ["app/persistence/alembic/versions"]
 select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "E501"]
 "tasks.py" = ["S603", "S607"]
 "scripts/**" = ["S603", "S607"]
 

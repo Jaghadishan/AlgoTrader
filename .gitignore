@@ -12,6 +12,9 @@ CLAUDE.md
 /docs/verification_log.md
 /docs/parity_notes.md
 
+# third-party source material (SpringPad workbook, Pine docs, prompts): local reference only
+/reference_material/
+
 # secrets / user data (never commit)
 .env
 .env.*

@@ -43,3 +43,17 @@ def test_static_ui_has_no_order_controls() -> None:
     html = (REPO / "app" / "static" / "index.html").read_text(encoding="utf-8").lower()
     assert "place order" not in html
     assert "<form" not in html
+
+
+FORBIDDEN_UI = re.compile(
+    r"place order|buy now|sell now|order entry|submit order|modify order|cancel order|execute trade",
+    re.IGNORECASE,
+)
+
+
+def test_built_ui_bundle_has_no_order_controls() -> None:
+    assets = REPO / "app" / "static" / "assets"
+    bundles = list(assets.glob("*.js")) if assets.is_dir() else []
+    assert bundles, "built UI assets are committed under app/static/assets (run build-ui)"
+    for bundle in bundles:
+        assert FORBIDDEN_UI.search(bundle.read_text(encoding="utf-8")) is None, bundle.name

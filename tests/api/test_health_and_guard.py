@@ -71,7 +71,8 @@ def test_index_serves_ui_with_injected_token(client: TestClient) -> None:
     token = client.app.state.launch_token  # type: ignore[attr-defined]
     assert token in r.text
     assert "__SPRINGPAD_LAUNCH_TOKEN__" not in r.text
-    assert "order routing" in r.text.lower()
+    assert '<div id="root">' in r.text
+    assert "/assets/" in r.text  # built UI bundle is referenced
 
 
 def test_not_found_is_structured(client: TestClient) -> None:
@@ -94,3 +95,14 @@ def test_database_has_wal_and_foreign_keys(client: TestClient) -> None:
         assert conn.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert conn.execute(text("PRAGMA foreign_keys")).scalar() == 1
         assert conn.execute(text("PRAGMA busy_timeout")).scalar() == 5000
+
+
+def test_built_bundle_is_served(client: TestClient) -> None:
+    import re
+
+    html = client.get("/").text
+    script = re.search(r'src="(/assets/[^"]+\.js)"', html)
+    assert script, "index.html must reference the built JS bundle"
+    r = client.get(script.group(1))
+    assert r.status_code == 200
+    assert "javascript" in r.headers["content-type"]

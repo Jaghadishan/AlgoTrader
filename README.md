@@ -12,5 +12,7 @@ python tasks.py setup --dev      # creates .venv and installs pinned dependencie
 python tasks.py run              # starts the app on http://127.0.0.1:8000
 python tasks.py check            # lint, types, tests, import contracts, secret scan, pip-audit
 ```
+A SYNTHETIC demo CSV is in `sample_data/` (symbol `SYNTH`, timeframe `5m`, timezone `Asia/Kolkata`).
+
 Python 3.11+ is required. No credentials are ever put in files; FYERS credentials (once FYERS support is added) are entered in
 the app and kept in the OS keychain. User data lives in the per-user app-data directory, not in this repository.

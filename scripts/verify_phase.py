@@ -87,7 +87,24 @@ PHASE_0: list[Item] = [
     ("owner inputs captured or marked pending", _owner_inputs_recorded),
 ]
 
-PHASES: dict[str, list[Item]] = {"0": PHASE_0}
+def _ui_built() -> tuple[bool, str]:
+    ok = (REPO / "ui" / "package.json").exists() and (REPO / "app" / "static" / "assets").is_dir()
+    return ok, "UI source and built assets present" if ok else "ui/ source or app/static/assets missing"
+
+
+PHASE_1: list[Item] = [
+    ("restart keeps candles and signals", lambda: _pytest("survive_restart")),
+    ("EMA reference cross-check", lambda: _pytest("independent_reference or pure_python_reference")),
+    ("prefix-invariance (no look-ahead)", lambda: _pytest("lookahead")),
+    ("invalid CSVs give structured, specific errors", lambda: _pytest("structured_specific or file_level or rejection_reason")),
+    ("idempotent signals", lambda: _pytest("idempotent")),
+    ("calendar tests", lambda: _pytest("test_calendar")),
+    ("migrations and append-only audit", lambda: _pytest("audit_events")),
+    ("committed SYNTHETIC sample CSV", _exists("sample_data/SYNTHETIC_DEMO_5m.csv", "sample_data/README.md")),
+    ("UI built (Data, Scanner, Chart) with data-source label and age", _ui_built),
+]
+
+PHASES: dict[str, list[Item]] = {"0": PHASE_0, "1": PHASE_1}
 
 
 def main() -> int:
